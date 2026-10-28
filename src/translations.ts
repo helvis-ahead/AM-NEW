@@ -18,7 +18,7 @@ export const translations = {
     ctaAudit: { en: 'Get Free Audit', lv: 'Pieteikt Auditu' },
     bookCall: { en: 'Get Free Audit', lv: 'Pieteikt Auditu' },
     backToHome: { en: '← Back to Agency Overview', lv: '← Atpakaļ uz Galveno Lapu' },
-    contactEmail: { en: 'rihards@aheadmedia.lv', lv: 'rihards@aheadmedia.lv' },
+    contactEmail: { en: 'info@aheadmedia.lv', lv: 'info@aheadmedia.lv' },
   },
   hero: {
     partnerBadge: { 
@@ -252,8 +252,8 @@ export const translations = {
     submitBtn: { en: 'Claim Free Audit Now', lv: 'Nosūtīt Audita Pieteikumu' },
     submittedSuccessTitle: { en: 'Audit Request Received!', lv: 'Pieteikums Veiksmīgi Saņemts!' },
     submittedSuccessDesc: { 
-      en: 'Rihards from Ahead Media will review your account and send your personalized action plan within 24-48 business hours.', 
-      lv: 'Rihards no Ahead Media izvērtēs jūsu kontu un sazināsies ar jums 24-48 stundu laikā ar konkrētu rīcības plānu.' 
+      en: 'The Ahead Media growth team has received your request. We will review your account metrics and send your tailored action plan to your inbox within 24-48 business hours.', 
+      lv: 'Ahead Media komanda ir saņēmusi jūsu pieteikumu. Mēs izskatīsim jūsu datus un nosūtīsim konkrētu rīcības plānu uz jūsu e-pastu 24-48 stundu laikā.' 
     },
     directContact: { en: 'Need urgent assistance? Reach us directly at', lv: 'Steidzams jautājums? Rakstiet mums tieši uz' },
     closeBtn: { en: 'Close', lv: 'Aizvērt' }

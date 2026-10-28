@@ -1,0 +1,109 @@
+# ==============================================================================
+# Ahead Media (aheadmedia.lv) - Production Hostinger Apache / LiteSpeed Config
+# ==============================================================================
+
+# Enable Rewrite Engine
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # 1. Force HTTPS for all traffic
+    RewriteCond %{HTTPS} off [OR]
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # 2. Canonical domain enforcement (optional: strip www or keep consistency)
+    RewriteCond %{HTTP_HOST} ^www\.aheadmedia\.lv [NC]
+    RewriteRule ^(.*)$ https://aheadmedia.lv/$1 [L,R=301]
+
+    # 3. SPA (Single Page Application) Routing:
+    # If the requested URI is an existing file or directory, serve it directly
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Otherwise forward all requests to index.html for client-side routing
+    RewriteRule ^ index.html [L]
+</IfModule>
+
+# ==============================================================================
+# Security Headers
+# ==============================================================================
+<IfModule mod_headers.c>
+    # Enforce SSL / TLS via Strict-Transport-Security (HSTS)
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+
+    # Block Clickjacking attempts by allowing framing only from self
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Prevent MIME-type sniffing attacks
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Referrer Policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Restrict permissions for sensitive hardware features
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+
+    # Remove server identity headers
+    Header unset X-Powered-By
+    Header always unset Server
+</IfModule>
+
+# ==============================================================================
+# Block Access to Sensitive Files and Hidden Directories
+# ==============================================================================
+<FilesMatch "^\.(?!well-known)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "(^#.*#|\.(bak|conf|dist|fla|in[ci]|log|psd|sh|sql|sw[op]|env|json|ts|tsx|md)|~)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Allow public web manifests or sitemaps if formatted in json
+<Files "manifest.json">
+    Order allow,deny
+    Allow from all
+</Files>
+
+# Disable Directory Browsing
+Options -Indexes
+
+# ==============================================================================
+# Gzip / Deflate Compression
+# ==============================================================================
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# ==============================================================================
+# Browser Caching Headers for Fast Repeat Visits
+# ==============================================================================
+<IfModule mod_expires.c>
+    ExpiresActive On
+
+    # HTML: No cache (or short cache) so new Vite builds reflect immediately
+    ExpiresByType text/html "access plus 0 seconds"
+
+    # Static Assets (Vite hashes JS, CSS, and media automatically)
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+</IfModule>

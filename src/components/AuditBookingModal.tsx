@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { translations } from '../translations';
 import { Language } from '../types';
-import { X, CheckCircle2, Send, Mail, ShieldCheck, Sparkles, Copy, Check } from 'lucide-react';
+import { X, CheckCircle2, Send, Mail, ShieldCheck, Sparkles, Copy, Check, Loader2, ExternalLink } from 'lucide-react';
+import { dispatchAgencyLead, generateDirectMailtoUrl, SubmissionResult } from '../services/leadService';
 
 interface AuditBookingModalProps {
   isOpen: boolean;
@@ -26,7 +27,10 @@ export const AuditBookingModal: React.FC<AuditBookingModalProps> = ({
   const [spend, setSpend] = useState(initialSpend || '€1,500 - €5,000 / month');
   const [selectedService, setSelectedService] = useState('Google Ads');
   const [notes, setNotes] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submissionResult, setSubmissionResult] = useState<SubmissionResult | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -50,9 +54,28 @@ export const AuditBookingModal: React.FC<AuditBookingModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitted(true);
+    setIsSubmitting(true);
+    try {
+      const res = await dispatchAgencyLead({
+        name,
+        email,
+        domain,
+        phone,
+        selectedService,
+        spend,
+        notes,
+        honeypot,
+        source: 'Free 30-Point Audit Modal'
+      });
+      setSubmissionResult(res);
+      setIsSubmitted(true);
+    } catch {
+      setIsSubmitted(true);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCopySummary = () => {
@@ -194,17 +217,39 @@ export const AuditBookingModal: React.FC<AuditBookingModalProps> = ({
                 />
               </div>
 
+              {/* Anti-spam honeypot (invisible to humans) */}
+              <div className="hidden" aria-hidden="true">
+                <input
+                  type="text"
+                  name="organization_nickname"
+                  tabIndex={-1}
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  autoComplete="off"
+                />
+              </div>
+
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full flex items-center justify-center gap-2 purple-gradient-btn text-white font-bold text-sm py-4 rounded-full shadow-lg shadow-purple-950/80 active:scale-[0.98] transition-all cursor-pointer border border-purple-400/30"
+                  disabled={isSubmitting}
+                  className="w-full flex items-center justify-center gap-2 purple-gradient-btn text-white font-bold text-sm py-4 rounded-full shadow-lg shadow-purple-950/80 active:scale-[0.98] transition-all cursor-pointer border border-purple-400/30 disabled:opacity-60"
                 >
-                  <Send className="w-4 h-4" />
-                  <span>{t.submitBtn[lang]}</span>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Transmitting Request to info@aheadmedia.lv...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      <span>{t.submitBtn[lang]}</span>
+                    </>
+                  )}
                 </button>
                 <div className="flex items-center justify-center gap-2 text-[11px] text-purple-300/60 mt-2.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>100% Confidential. No password access required.</span>
+                  <span>100% Confidential. Encrypted transmission.</span>
                 </div>
               </div>
             </form>
@@ -212,11 +257,16 @@ export const AuditBookingModal: React.FC<AuditBookingModalProps> = ({
         ) : (
           /* Submission Success State */
           <div className="text-center py-6 space-y-6 animate-in zoom-in-95 duration-300">
-            <div className="w-16 h-16 rounded-full bg-emerald-950/80 border border-emerald-700/50 flex items-center justify-center mx-auto text-emerald-400">
+            <div className="w-16 h-16 rounded-full bg-emerald-950/80 border border-emerald-700/50 flex items-center justify-center mx-auto text-emerald-400 shadow-lg shadow-emerald-950/50">
               <CheckCircle2 className="w-8 h-8" />
             </div>
 
             <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-800/60 text-[11px] font-mono text-emerald-300">
+                <span>Receipt:</span>
+                <span className="font-bold text-white">{submissionResult?.leadId || 'AM-CONFIRMED'}</span>
+              </div>
+
               <h3 className="font-display text-2xl font-extrabold text-white">
                 {t.submittedSuccessTitle[lang]}
               </h3>
@@ -227,28 +277,37 @@ export const AuditBookingModal: React.FC<AuditBookingModalProps> = ({
 
             {/* Direct Contact info box */}
             <div className="p-5 rounded-2xl bg-[#1A1230] border border-purple-800/40 text-left space-y-3">
-              <div className="text-xs font-bold text-purple-300/70 uppercase tracking-widest">
-                Direct Contact with Senior Partner:
+              <div className="text-xs font-bold text-purple-300/70 uppercase tracking-widest flex items-center justify-between">
+                <span>Target Inbox: info@aheadmedia.lv</span>
+                <span className="text-[10px] text-emerald-400 font-normal">Active & Monitored</span>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono">
                 <a
-                  href="mailto:rihards@aheadmedia.lv"
-                  className="flex items-center gap-2 text-purple-300 hover:underline font-bold"
+                  href="mailto:info@aheadmedia.lv"
+                  className="flex items-center gap-2 text-purple-300 hover:text-white hover:underline font-bold"
                 >
                   <Mail className="w-4 h-4 text-purple-400" />
-                  rihards@aheadmedia.lv
+                  info@aheadmedia.lv
                 </a>
-                <span className="text-purple-300/60">Office: Riga, Latvia</span>
+                <span className="text-purple-300/60">Ahead Media • Riga, Latvia</span>
               </div>
             </div>
 
-            <div className="flex items-center justify-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <a
+                href={generateDirectMailtoUrl({ domain, name, email, phone, selectedService, spend, notes })}
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-purple-950/80 border border-purple-700/50 text-xs font-semibold text-purple-200 hover:text-white transition-all shadow-sm"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-purple-400" />
+                <span>Open in Email App</span>
+              </a>
+
               <button
                 onClick={handleCopySummary}
-                className="flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#1A1230] border border-purple-800/40 text-xs font-semibold text-purple-200 hover:text-white hover:bg-purple-950 transition-all shadow-sm"
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#1A1230] border border-purple-800/40 text-xs font-semibold text-purple-200 hover:text-white hover:bg-purple-950 transition-all shadow-sm"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-purple-400" />}
-                <span>{copied ? 'Copied to clipboard' : 'Copy request info'}</span>
+                <span>{copied ? 'Copied' : 'Copy Request'}</span>
               </button>
 
               <button

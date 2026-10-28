@@ -8,13 +8,17 @@ interface FooterProps {
   setLang: (l: Language) => void;
   onOpenAuditModal: () => void;
   onNavigateToService?: (serviceKey: string) => void;
+  onOpenPrivacyModal?: () => void;
+  onOpenHostingerAssistant?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({ 
   lang, 
   setLang, 
   onOpenAuditModal,
-  onNavigateToService
+  onNavigateToService,
+  onOpenPrivacyModal,
+  onOpenHostingerAssistant
 }) => {
   const t = translations.footer;
   const tNav = translations.nav;
@@ -62,8 +66,8 @@ export const Footer: React.FC<FooterProps> = ({
 
             <div className="flex items-center gap-2 text-xs font-mono text-purple-200">
               <Mail className="w-4 h-4 text-purple-400 shrink-0" />
-              <a href="mailto:rihards@aheadmedia.lv" className="hover:text-white transition-colors">
-                rihards@aheadmedia.lv
+              <a href="mailto:info@aheadmedia.lv" className="hover:text-white transition-colors">
+                info@aheadmedia.lv
               </a>
             </div>
 
@@ -209,9 +213,28 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-[11px] text-purple-300/60">
-            {t.rights[lang]}
+        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-4 text-[11px] text-purple-300/60">
+            <span>{t.rights[lang]}</span>
+            <span className="text-purple-800">•</span>
+            {onOpenPrivacyModal && (
+              <button
+                onClick={onOpenPrivacyModal}
+                className="hover:text-white transition-colors cursor-pointer underline underline-offset-4 decoration-purple-800"
+              >
+                {lang === 'en' ? 'Privacy Policy & GDPR' : 'Privātuma Politika & GDPR'}
+              </button>
+            )}
+            <span className="text-purple-800">•</span>
+            {onOpenHostingerAssistant && (
+              <button
+                onClick={onOpenHostingerAssistant}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-950/80 border border-purple-700/50 text-purple-200 hover:text-white hover:border-purple-500 transition-all cursor-pointer font-semibold"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Hostinger Launch Hub</span>
+              </button>
+            )}
           </div>
 
           {/* Language toggle at bottom */}

@@ -17,6 +17,8 @@ import { PricingSection } from './components/PricingSection';
 import { TestimonialsAndTrust } from './components/TestimonialsAndTrust';
 import { Footer } from './components/Footer';
 import { AuditBookingModal } from './components/AuditBookingModal';
+import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
+import { HostingerLaunchAssistantModal } from './components/HostingerLaunchAssistantModal';
 
 // Dedicated Service Landing Pages
 import { GoogleAdsLandingPage } from './components/pages/GoogleAdsLandingPage';
@@ -39,6 +41,8 @@ export default function App() {
   const [lang, setLang] = useState<Language>('en');
   const [currentView, setCurrentView] = useState<ViewState>('home');
   const [isAuditModalOpen, setIsAuditModalOpen] = useState<boolean>(false);
+  const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState<boolean>(false);
+  const [isHostingerModalOpen, setIsHostingerModalOpen] = useState<boolean>(false);
   const [modalInitialDomain, setModalInitialDomain] = useState<string>('');
   const [modalInitialSpend, setModalInitialSpend] = useState<string>('');
 
@@ -255,6 +259,8 @@ export default function App() {
         setLang={handleSetLang}
         onOpenAuditModal={() => handleOpenAuditModal()}
         onNavigateToService={handleNavigateToService}
+        onOpenPrivacyModal={() => setIsPrivacyModalOpen(true)}
+        onOpenHostingerAssistant={() => setIsHostingerModalOpen(true)}
       />
 
       {/* Global Free Audit Booking Modal */}
@@ -264,6 +270,20 @@ export default function App() {
         lang={lang}
         initialDomain={modalInitialDomain}
         initialSpend={modalInitialSpend}
+      />
+
+      {/* Privacy Policy & GDPR Modal */}
+      <PrivacyPolicyModal
+        isOpen={isPrivacyModalOpen}
+        onClose={() => setIsPrivacyModalOpen(false)}
+        lang={lang}
+      />
+
+      {/* Hostinger Launch Hub & Security Assistant Modal */}
+      <HostingerLaunchAssistantModal
+        isOpen={isHostingerModalOpen}
+        onClose={() => setIsHostingerModalOpen(false)}
+        lang={lang}
       />
     </div>
   );
