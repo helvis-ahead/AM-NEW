@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    scroll-behavior: smooth;
+    background-color: #0B0813;
+    color: #F1F5F9;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+}
+
+/* Dark Purple Ahead Media Theme Classes */
+.bg-dark-base {
+  background-color: #0B0813;
+}
+
+.bg-dark-card {
+  background-color: rgba(19, 14, 38, 0.85);
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  box-shadow: 0 20px 35px -10px rgba(11, 8, 19, 0.7), 0 0 25px -5px rgba(139, 92, 246, 0.05);
+}
+
+.bg-dark-card-hover:hover {
+  border-color: rgba(168, 85, 247, 0.4);
+  box-shadow: 0 25px 40px -10px rgba(11, 8, 19, 0.8), 0 0 30px -2px rgba(168, 85, 247, 0.15);
+}
+
+.bg-dark-inner {
+  background-color: #17102E;
+  border: 1px solid rgba(139, 92, 246, 0.15);
+}
+
+.glow-purple {
+  box-shadow: 0 0 50px -5px rgba(168, 85, 247, 0.25);
+}
+
+.glow-purple-sm {
+  box-shadow: 0 0 20px -3px rgba(168, 85, 247, 0.3);
+}
+
+.purple-gradient-btn {
+  background: linear-gradient(135deg, #9333ea 0%, #7c3aed 100%);
+  transition: all 0.2s ease;
+}
+
+.purple-gradient-btn:hover {
+  background: linear-gradient(135deg, #a855f7 0%, #8b5cf6 100%);
+  box-shadow: 0 10px 25px -5px rgba(147, 51, 234, 0.4);
+}
+
+/* Custom scrollbars for modals and code blocks */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0B0813;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2D1B4E;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6B21A8;
+}
+
